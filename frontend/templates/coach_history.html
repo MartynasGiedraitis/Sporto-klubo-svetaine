@@ -1,0 +1,29 @@
+<section class="coach-history" aria-labelledby="history-heading">
+  <div class="section-heading"><h2 id="history-heading">Buvusios treniruotės</h2><span class="muted">{{past_sessions|length}} treniruotės · {{coach_review_count}} atsiliepimai{% if coach_average is not none %} · Vidurkis {{coach_average}} / 5{% endif %}</span></div>
+  <p class="muted">Peržiūrėk lankomumą ir sužinok, kaip treniruotes įvertino dalyvavę nariai.</p>
+  {% for s in past_sessions %}
+  <details class="panel history-card">
+    <summary class="history-summary">
+      <span><strong>{{s.title}}</strong><small>{{s.startsAt|fmt}} · {{s.startsAt|fmt('%H:%M')}}–{{s.endsAt|fmt('%H:%M')}} · {{fullname(s.trainerId)}}</small></span>
+      <span class="history-rating">{% if s.averageRating is not none %}★ {{s.averageRating}} / 5<small>{{s.reviewCount}} atsiliepimai</small>{% else %}Atsiliepimų dar nėra{% endif %}</span>
+      <span class="history-toggle"><span class="history-show">Peržiūrėti</span><span class="history-hide">Suskleisti</span><span aria-hidden="true">⌄</span></span>
+    </summary>
+    <div class="history-body">
+      <dl class="history-counts">
+        <div><dt>Dalyvavo</dt><dd>{{s.attendance.attended}}</dd></div>
+        <div><dt>Neatvyko</dt><dd>{{s.attendance.no_show}}</dd></div>
+        <div><dt>Atšaukė</dt><dd>{{s.attendance.cancelled}}</dd></div>
+        <div><dt>Nepažymėta</dt><dd>{{s.attendance.registered}}</dd></div>
+      </dl>
+      <a class="text-button" href="/?page=manage&attendance={{s._id}}">Peržiūrėti dalyvius ir žymėti lankomumą</a>
+      <h3>Narių atsiliepimai</h3>
+      {% for r in s.reviews %}
+      <article class="coach-review"><div class="review-heading"><strong>{{r.memberName}}</strong><span class="history-rating" aria-label="Įvertinimas {{r.rating}} iš 5">{{'★' * r.rating}}{{'☆' * (5-r.rating)}} · {{r.rating}} / 5</span></div>
+        {% if r.comment %}<p>{{r.comment}}</p>{% else %}<p class="muted">Narys paliko įvertinimą be komentaro.</p>{% endif %}
+        {% if r.createdAt %}<small class="muted">{{r.createdAt|fmt}}</small>{% endif %}
+      </article>
+      {% else %}<p class="muted">Šios treniruotės nariai dar neįvertino.</p>{% endfor %}
+    </div>
+  </details>
+  {% else %}{{empty('Buvusių treniruočių dar nėra')}}{% endfor %}
+</section>
