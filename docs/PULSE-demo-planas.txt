@@ -1,0 +1,70 @@
+PULSE: PASIRENGIMAS IR 3 MIN. 30 SEK. DEMONSTRACIJA
+
+Pristatymo trukmė: 9 min. 30 sek. Klausimai: papildomai 2 min.
+Skaidrės: PULSE-atsiskaitymas.html. N rodo kalbėtojo pastabas.
+
+PASIRENGIMAS PRIEŠ ATSISKAITYMĄ
+
+1. Paleisti Docker Desktop su Linux konteineriais. Projekto kataloge:
+   docker compose up --build -d
+   docker compose exec backend python -m app.seed
+   docker compose exec backend python -m app.seed_extra
+
+   seed_extra paruošia papildomus istorinius demonstracinius duomenis.
+   Šios komandos pateiktos pasirengimui; kuriant skaidres jos nebuvo vykdytos.
+   Pakartotinė seed komanda neatnaujina visų senų datų ir pasibaigusių narysčių.
+   seed_extra taip pat nekuria visko iš naujo, jei papildomos paskyros jau yra.
+   Nenaudoti docker compose down -v: jis ištrina duomenis.
+
+2. Atidaryti http://localhost:8080 ir http://localhost:3000/api/docs.
+   Demonstracinės paskyros, visų slaptažodis Sportas123!:
+   member@pulse.lt, trainer@pulse.lt, admin@pulse.lt.
+
+3. Nario paskyroje patikrinti galiojančią narystę. Jei pasibaigusi,
+   prieš demonstraciją įsigyti planą (mokėjimas imituojamas).
+   Pasirinkti būsimą treniruotę su laisva vieta ir be laiko konflikto.
+   Jei tvarkaraščio datos pasenusios, trenerio paskyroje iš anksto sukurti
+   naują treniruotę rytdienai, salės ir trenerio neužimtu laiku.
+   Narystė turi apimti visą jos laiką.
+
+4. Trenerio paskyroje pasirinkti buvusią savo treniruotę su dalyviais.
+   Jei planuojama keisti lankomumą, pasirinkti dar nepažymėtą dalyvį.
+   Jei visi pažymėti, parodyti esamą lankomumą ir atsiliepimus.
+   Ateities treniruotės lankomumo žymėti negalima.
+
+5. Administratoriaus ataskaitai pasirinkti intervalą, apimantį paruoštų
+   istorinių treniruočių datas ir šiandieną. Patikrinti, kad yra rodiklių.
+   ClickHouse įvykius gauna fone, Redis ataskaitą gali laikyti iki 60 s.
+   Naujo veiksmo momentinio pasirodymo ataskaitoje nežadėti.
+
+6. Vieną kartą išbandyti visą scenarijų su laikmačiu.
+   Prieš rodant ekraną uždaryti kalbėtojo pastabas (N).
+
+DEMONSTRACIJOS LAIKMATIS (PRASIDEDA PO 7 SKAIDRĖS)
+
+0:00–1:20 NARYS
+  Prisijungti, parodyti narystę ir tvarkaraščio filtrą.
+  Užsiregistruoti į pasirinktą būsimą treniruotę.
+  Mano registracijose parodyti rezultatą ir registraciją atšaukti.
+  Paaiškinti, kad talpą ir narystės galiojimą tikrina backend.
+
+1:20–2:15 TRENERIS
+  Atsijungti ir prisijungti trainer@pulse.lt.
+  Atidaryti savo buvusią treniruotę, dalyvius ir lankomumą.
+  Parodyti jau paruoštą lankomumą arba pažymėti pasirinktą dalyvį.
+  Parodyti buvusių treniruočių atsiliepimus.
+
+2:15–3:05 ADMINISTRATORIUS
+  Atsijungti ir prisijungti admin@pulse.lt.
+  Ataskaitose nustatyti iš anksto patikrintą laikotarpį.
+  Parodyti pardavimus, dalyvavimą ir trenerių įvertinimus.
+
+3:05–3:30 API
+  Swagger atverti GET /api/sessions, Try it out, nurodyti date
+  pagal demonstruotos būsimos treniruotės datą, Execute.
+  Parodyti JSON items ir vienos treniruotės _id, laiką bei talpą.
+  Grįžti į paskutinę skaidrę, užbaigti per 20 sekundžių.
+
+Jei tarnyba neveikia, nesugaišti viso laiko taisymui scenoje.
+Parodyti skaidrėse aprašytą eigą ir aiškiai pasakyti, kad gyvas veiksmas
+nepavyko. Skaidrės nepakeičia užduotyje reikalaujamos gyvos demonstracijos.

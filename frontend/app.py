@@ -1,6 +1,7 @@
 """Separate Python frontend. Every durable operation goes through the backend API."""
 import asyncio
 import hmac
+import hashlib
 import os
 import secrets
 from datetime import datetime, date, timedelta, timezone
@@ -20,6 +21,11 @@ TZ = ZoneInfo("Europe/Vilnius")
 app = FastAPI(title="PULSE frontend", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 templates = Jinja2Templates(directory=ROOT / "templates")
+def static_asset(name):
+    version = hashlib.sha256((ROOT / "static" / name).read_bytes()).hexdigest()[:12]
+    return f"/static/{name}?v={version}"
+
+templates.env.globals["static_asset"] = static_asset
 LABELS = {"registered": "Užsiregistruota", "cancelled": "Atšaukta", "attended": "Dalyvauta", "no_show": "Neatvykta", "active": "Aktyvi", "expired": "Pasibaigusi", "scheduled": "Planuojama", "completed": "Pasibaigusi"}
 PAGES = {"overview": ("Apžvalga", "grid"), "schedule": ("Treniruočių tvarkaraštis", "calendar"), "bookings": ("Mano registracijos", "check"), "membership": ("Narystė", "card"), "journal": ("Treniruočių žurnalas", "book"), "messages": ("Pokalbiai", "message"), "manage": ("Valdyti treniruotes", "users"), "catalog": ("Klubo administravimas", "edit"), "reports": ("Ataskaitos", "chart")}
 CATALOGS = {
@@ -181,6 +187,11 @@ async def index(request: Request):
                 ctx["messages"] = result.get("items", [])
                 ctx["next_cursor"] = result.get("nextCursor")
         if page == "manage":
+            result, _ = await api(request, "/coach/history")
+            ctx["past_sessions"] = result.get("items", [])
+            ratings = [r["rating"] for s in ctx["past_sessions"] for r in s["reviews"]]
+            ctx["coach_review_count"] = len(ratings)
+            ctx["coach_average"] = round(sum(ratings) / len(ratings), 1) if ratings else None
             ctx["managed_sessions"] = sorted([s for s in ctx["sessions"] if user["role"] == "admin" or identifier(s.get("trainerId")) == user["_id"]], key=lambda s: s["startsAt"], reverse=True)
             ctx["edit"] = next((s for s in ctx["managed_sessions"] if s["_id"] == query.get("edit")), {})
             if query.get("attendance"):

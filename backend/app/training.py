@@ -53,6 +53,32 @@ def create_training_router(redis_client):
         try: redis_client.incr(f"schedule:{get_db().name}:version")
         except Exception: pass
 
+    @router.get("/coach/history")
+    def coach_history(user=Depends(require_coach)):
+        db = get_db()
+        criteria = {"endsAt": {"$lte": now()}, "status": {"$ne": "cancelled"}}
+        if user["role"] == "trainer":
+            criteria["trainerId"] = user["_id"]
+        trainings = list(db.training_sessions.find(criteria).sort("startsAt", -1))
+        ids = [item["_id"] for item in trainings]
+        bookings = list(db.bookings.find({"sessionId": {"$in": ids}}))
+        reviews = {r["bookingId"]: r for r in db.reviews.find({"bookingId": {"$in": [b["_id"] for b in bookings]}})}
+        by_session = {item_id: [] for item_id in ids}
+        for booking in bookings:
+            by_session[booking["sessionId"]].append(booking)
+        items = []
+        for training in trainings:
+            participants = by_session[training["_id"]]
+            feedback = []
+            for booking in participants:
+                review = reviews.get(booking["_id"])
+                if review:
+                    member = db.users.find_one({"_id": booking["userId"]}) or {}
+                    feedback.append({"rating": review["rating"], "comment": review.get("comment", ""), "createdAt": review.get("createdAt"), "memberName": f"{member.get('firstName', '')} {member.get('lastName', '')}".strip() or "Buvęs narys"})
+            counts = {status: sum(b["status"] == status for b in participants) for status in ("attended", "no_show", "cancelled", "registered")}
+            items.append({**populate_session(training), "attendance": counts, "reviews": feedback, "reviewCount": len(feedback), "averageRating": round(sum(r["rating"] for r in feedback) / len(feedback), 1) if feedback else None})
+        return response({"items": items})
+
     @router.get("/sessions")
     def sessions(request: Request, from_date: str | None = Query(default=None, alias="from", description="Pradžios data arba ISO laikas (įskaitytinai)."), to_date: str | None = Query(default=None, alias="to", description="Pabaigos data arba ISO laikas (neįskaitytinai)."), trainerId: str | None = None, type: str | None = None, date: str | None = Query(default=None, description="Viena diena YYYY-MM-DD.")):
         query = request.query_params; criteria = {"status": {"$ne": "cancelled"}}

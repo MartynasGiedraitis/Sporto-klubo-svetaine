@@ -7,6 +7,7 @@ from .common import now, timestamps
 from .security import hash_password
 from .events import record_event
 from .training import booking_snapshot
+from .demo_names import DEMO_NAMES
 
 def backfill_demo_events(member_id):
     """Repair historical demo fixtures without duplicating business events."""
@@ -44,6 +45,7 @@ def seed():
     def ensure(collection, criteria, data):
         return db[collection].find_one_and_update(criteria, {"$setOnInsert": timestamps(data)}, upsert=True, return_document=ReturnDocument.AFTER)
     def account(email, first, last, role, specialization=""):
+        first, last = DEMO_NAMES.get(email, (first, last))
         return ensure("users", {"email": email}, {"email": email, "firstName": first, "lastName": last, "birthYear": 1995 if role == "trainer" else 2000, "role": role, "passwordHash": password_hash, "isActive": True, "specialization": specialization, "bookingVersion": 0, "scheduleVersion": 0})
     member = account("member@pulse.lt", "Mantas", "Kazlauskas", "member")
     coach = account("trainer@pulse.lt", "Lukas", "Petrauskas", "trainer", "Funkcinės treniruotės ir jėgos ugdymas")

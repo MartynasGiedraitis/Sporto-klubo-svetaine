@@ -180,6 +180,20 @@ def test_attendance_then_one_review_and_atomic_event(api):
     assert call("member", "POST", "/reviews", json={"bookingId": booking["_id"], "rating": 4}).status_code == 409
     assert call("trainer", "PATCH", path, json={"status": "no_show"}).status_code == 409
     assert api["db"].events.count_documents({"type": "review_created", "payload.bookingId": booking["_id"]}) == 1
+    assert call("member", "GET", "/coach/history").status_code == 403
+    assert call(None, "GET", "/coach/history").status_code == 401
+    history = call("trainer", "GET", "/coach/history")
+    assert history.status_code == 200, history.text
+    past = next(s for s in history.json()["items"] if s["_id"] == item["_id"])
+    assert past["attendance"]["attended"] == 1
+    assert past["averageRating"] == 5
+    assert past["reviewCount"] == 1
+    assert past["reviews"][0]["comment"] == "Puiku"
+    assert "passwordHash" not in str(past["reviews"])
+    # Changing ownership must remove the session and its feedback from this coach.
+    api["db"].training_sessions.update_one({"_id": ObjectId(item["_id"])}, {"$set": {"trainerId": ObjectId()}})
+    assert item["_id"] not in [s["_id"] for s in call("trainer", "GET", "/coach/history").json()["items"]]
+    assert item["_id"] in [s["_id"] for s in call("admin", "GET", "/coach/history").json()["items"]]
 
 
 def test_private_logs_and_conversations(api):
